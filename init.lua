@@ -113,8 +113,8 @@ cmp.setup({
         end,
     },
     window = {
-        -- completion = cmp.config.window.bordered(),
-        -- documentation = cmp.config.window.bordered(),
+        completion = cmp.config.window.bordered(),
+        documentation = cmp.config.window.bordered(),
     },
     mapping = cmp.mapping.preset.insert({
         ['<C-b>'] = cmp.mapping.scroll_docs(-4),
@@ -535,6 +535,9 @@ vim.opt.updatetime=250
 vim.opt.grepprg = "rg -nH"
 vim.opt.spelllang = 'en_us'
 vim.opt.spell = true
+
+vim.o.winborder = "rounded"
+vim.o.pumborder = "rounded"
 
 vim.api.nvim_create_autocmd("VimEnter", {
   callback = function()
