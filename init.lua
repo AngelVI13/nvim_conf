@@ -89,6 +89,19 @@ require("lazy").setup({
     },
     {
       -- Icon provider for which-key; also mocks nvim-web-devicons for plugins like telescope.
+      --
+      -- Icons only render if the TERMINAL uses a Nerd Font. With WSL that's the font of
+      -- Windows Terminal (on the Windows side), not something installed inside Linux.
+      -- Setup on a new machine:
+      --   1. Download "IosevkaTerm" from https://www.nerdfonts.com/font-downloads
+      --      (or the IosevkaTerm.zip asset of the latest release at
+      --      https://github.com/ryanoasis/nerd-fonts/releases).
+      --   2. Unzip it and install the "IosevkaTermNerdFontMono-*.ttf" files on Windows
+      --      (select them -> right-click -> Install). The "Mono" variant keeps icons one
+      --      cell wide so they don't overlap text.
+      --   3. Windows Terminal -> Settings -> Ubuntu profile -> Appearance -> Font face:
+      --      "IosevkaTerm Nerd Font Mono" (or set "font": { "face": ... } in settings.json).
+      --   4. Restart Windows Terminal. `:checkhealth which-key` should report mini.icons OK.
       "nvim-mini/mini.icons",
       lazy = true,
       opts = {},
