@@ -58,6 +58,8 @@ require("lazy").setup({
     	{ "nvim-telescope/telescope.nvim" },
 	{ 'ThePrimeagen/harpoon' },
 	{ "folke/todo-comments.nvim" },
+	-- HyKiwi: tracked phrases (local plugin)
+	{ dir = "~/src/hykiwi.nvim", opts = {} },
 	{ 'neovim/nvim-lspconfig' },
 	{ 'hrsh7th/nvim-cmp',
 		-- lazy = true,
@@ -85,6 +87,21 @@ require("lazy").setup({
         "mason-org/mason.nvim",
         opts = {}
     },
+    {
+      "folke/which-key.nvim",
+      event = "VeryLazy",
+      opts = {
+      },
+      keys = {
+        {
+          "<leader>?",
+          function()
+            require("which-key").show({ global = false })
+          end,
+          desc = "Buffer Local Keymaps (which-key)",
+        },
+      },
+    }
   },
   -- Configure any other settings here. See the documentation for more details.
   -- automatically check for plugin updates
