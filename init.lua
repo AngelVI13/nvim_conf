@@ -88,6 +88,18 @@ require("lazy").setup({
         opts = {}
     },
     {
+      -- Icon provider for which-key; also mocks nvim-web-devicons for plugins like telescope.
+      "nvim-mini/mini.icons",
+      lazy = true,
+      opts = {},
+      init = function()
+        package.preload["nvim-web-devicons"] = function()
+          require("mini.icons").mock_nvim_web_devicons()
+          return package.loaded["nvim-web-devicons"]
+        end
+      end,
+    },
+    {
       "folke/which-key.nvim",
       event = "VeryLazy",
       opts = {
