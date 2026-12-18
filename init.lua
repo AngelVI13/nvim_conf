@@ -192,6 +192,15 @@ require("lazy").setup({
       ---@type obsidian.config
       opts = {
         legacy_commands = false, -- this will be removed in 4.0.0
+        callbacks = {
+          enter_note = function()
+            if vim.fn.has("wsl") == 1 then
+              vim.keymap.set("n", "<CR>", require("wsl_obsidian_enter"), {
+                buffer = true, expr = true, desc = "Open web link or run Obsidian smart action",
+              })
+            end
+          end,
+        },
         attachments = { folder = "5 Attachments" },
         picker = {
           name = "telescope.nvim",
