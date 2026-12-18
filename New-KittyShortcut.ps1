@@ -50,7 +50,7 @@ if (Test-Path -LiteralPath $pinned) {
 }
 
 # Use the GPU for Kitty without forcing the same driver on tmux and its children.
-$arguments = '-d {0} --cd "~" -- /usr/bin/env GALLIUM_DRIVER=d3d12 "{1}" /usr/bin/env -u GALLIUM_DRIVER /usr/bin/tmux -L kitty new-session -A -s dev' -f $Distro, $kitty
+$arguments = '-d {0} --cd "~" -- /usr/bin/env GALLIUM_DRIVER=d3d12 "{1}" --start-as=maximized /usr/bin/env -u GALLIUM_DRIVER /usr/bin/tmux -L kitty new-session -A -s dev' -f $Distro, $kitty
 $shell = New-Object -ComObject WScript.Shell
 foreach ($path in $links) {
     if ($PSCmdlet.ShouldProcess($path, 'Create or update shortcut')) {
