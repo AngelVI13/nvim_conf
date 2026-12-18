@@ -177,6 +177,17 @@ require("lazy").setup({
     {
       "obsidian-nvim/obsidian.nvim",
       version = "*", -- use latest release, remove to use latest commit
+      config = function(_, opts)
+        local obsidian = require("obsidian")
+        obsidian.setup(opts)
+        if vim.fn.has("wsl") == 1 then
+          obsidian.register_command("paste_img", {
+            nargs = "?",
+            note_action = true,
+            func = require("wsl_paste_img"),
+          })
+        end
+      end,
       ---@module 'obsidian'
       ---@type obsidian.config
       opts = {
