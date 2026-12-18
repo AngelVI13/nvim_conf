@@ -25,6 +25,7 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
 local obsidian_vault = "/mnt/c/Users/angel.iliev/Documents/Obsidian/Everything"
+local in_kitty = vim.env.KITTY_WINDOW_ID ~= nil
 vim.api.nvim_create_autocmd("BufEnter", {
   group = vim.api.nvim_create_augroup("ObsidianConceal", { clear = true }),
   pattern = obsidian_vault .. "/**.md",
@@ -36,6 +37,36 @@ vim.api.nvim_create_autocmd("BufEnter", {
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
+    {
+      "folke/snacks.nvim",
+      lazy = false,
+      priority = 1000,
+      config = function(_, opts)
+        require("snacks").setup(opts)
+        if in_kitty then
+          -- A new note can trigger FileType without first triggering BufReadPre.
+          Snacks.image.setup()
+        end
+      end,
+      opts = {
+        image = {
+          enabled = in_kitty,
+          resolve = function(path, src)
+            local api = require("obsidian.api")
+            if api.path_is_note(path) then
+              local file = vim.fs.joinpath(obsidian_vault, src)
+              if vim.fn.filereadable(file) == 1 then
+                return file
+              end
+              local attachment = api.resolve_attachment_path(src, path)
+              if vim.fn.filereadable(attachment) == 1 then
+                return attachment
+              end
+            end
+          end,
+        },
+      },
+    },
 	{ "blazkowolf/gruber-darker.nvim" },
 	{ 'nvim-treesitter/nvim-treesitter', lazy = false, build = ':TSUpdate'},
 	{ 'nvim-lua/plenary.nvim' },
@@ -56,7 +87,14 @@ require("lazy").setup({
 
 			-- first setup telescope
 			telescope.setup({
-				-- your config
+				defaults = {
+					buffer_previewer_maker = function(path, buf, opts)
+						if in_kitty and Snacks.image.supports_file(path) then
+							return Snacks.image.buf.attach(buf, { src = vim.fn.fnamemodify(path, ":p") })
+						end
+						return require("telescope.previewers").buffer_previewer_maker(path, buf, opts)
+					end,
+				},
 			})
 
 			-- then load the extension
@@ -99,8 +137,8 @@ require("lazy").setup({
     {
       -- Icon provider for which-key; also mocks nvim-web-devicons for plugins like telescope.
       --
-      -- Icons only render if the TERMINAL uses a Nerd Font. With WSL that's the font of
-      -- Windows Terminal (on the Windows side), not something installed inside Linux.
+      -- Kitty under WSLg needs the Nerd Font installed in Linux; Windows Terminal
+      -- uses the Windows font installation below.
       -- Setup on a new machine:
       --   1. Download "IosevkaTerm" from https://www.nerdfonts.com/font-downloads
       --      (or the IosevkaTerm.zip asset of the latest release at
@@ -143,6 +181,7 @@ require("lazy").setup({
       ---@type obsidian.config
       opts = {
         legacy_commands = false, -- this will be removed in 4.0.0
+        attachments = { folder = "5 Attachments" },
         picker = {
           name = "telescope.nvim",
         },
