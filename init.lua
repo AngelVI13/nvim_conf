@@ -24,6 +24,15 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+local obsidian_vault = "/mnt/c/Users/angel.iliev/Documents/Obsidian/Everything"
+vim.api.nvim_create_autocmd("BufEnter", {
+  group = vim.api.nvim_create_augroup("ObsidianConceal", { clear = true }),
+  pattern = obsidian_vault .. "/**.md",
+  callback = function()
+    vim.opt_local.conceallevel = 2
+  end,
+})
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
@@ -124,6 +133,24 @@ require("lazy").setup({
             require("which-key").show({ global = false })
           end,
           desc = "Buffer Local Keymaps (which-key)",
+        },
+      },
+    },
+    {
+      "obsidian-nvim/obsidian.nvim",
+      version = "*", -- use latest release, remove to use latest commit
+      ---@module 'obsidian'
+      ---@type obsidian.config
+      opts = {
+        legacy_commands = false, -- this will be removed in 4.0.0
+        picker = {
+          name = "telescope.nvim",
+        },
+        workspaces = {
+          {
+            name = "Everything",
+            path = obsidian_vault,
+          },
         },
       },
     }
@@ -282,29 +309,6 @@ local ahk2_configs = {
 }
 
 
--- local configs = require "lspconfig.configs"
--- configs["ahk2"] = { default_config = ahk2_configs }
--- require("lspconfig")["ahk2"].setup({})
---
--- require('lspconfig')['pyright'].setup{
---     on_attach = on_attach,
---     flags = lsp_flags,
---     capabilities = capabilities,
---     settings = {
---         pyright = {
---             -- Using Ruff's import organizer
---             disableOrganizeImports = true,
---         },
---         python = {
---             analysis = {
---                 -- Ignore all files for analysis to exclusively use Ruff for linting
---                 ignore = { '*' },
---             },
---         },
---     },
---     offset_encoding = "utf-8",
--- }
---
 local function python_lsp(tool)
     local executables = {}
     return {
@@ -535,6 +539,11 @@ nnoremap("<C-h>", "<cmd>tabp<cr>")
 nnoremap("<C-l>", "<cmd>tabn<cr>")
 
 inoremap("jk", "<C-[>")
+
+-- Obisdian config 
+vim.keymap.set("n", "<Leader>df", "<Cmd>Obsidian quick_switch<CR>")
+vim.keymap.set("n", "<Leader>dg", "<Cmd>Obsidian search<CR>")
+vim.keymap.set("n", "<Leader>dp", "<Cmd>Obsidian paste_img<CR>")
 
 -- FZF config
 -- Using Lua functions
