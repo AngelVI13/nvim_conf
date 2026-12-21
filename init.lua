@@ -26,13 +26,6 @@ vim.g.maplocalleader = "\\"
 
 local obsidian_vault = "/mnt/c/Users/angel.iliev/Documents/Obsidian/Everything"
 local in_kitty = vim.env.KITTY_WINDOW_ID ~= nil
-vim.api.nvim_create_autocmd("BufEnter", {
-  group = vim.api.nvim_create_augroup("ObsidianConceal", { clear = true }),
-  pattern = obsidian_vault .. "/**.md",
-  callback = function()
-    vim.opt_local.conceallevel = 2
-  end,
-})
 
 -- Setup lazy.nvim
 require("lazy").setup({
@@ -175,6 +168,14 @@ require("lazy").setup({
       },
     },
     {
+      "MeanderingProgrammer/render-markdown.nvim",
+      ft = "markdown",
+      dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.icons" },
+      opts = function()
+        return require("markdown_render")
+      end,
+    },
+    {
       "obsidian-nvim/obsidian.nvim",
       version = "*", -- use latest release, remove to use latest commit
       config = function(_, opts)
@@ -192,6 +193,7 @@ require("lazy").setup({
       ---@type obsidian.config
       opts = {
         legacy_commands = false, -- this will be removed in 4.0.0
+        ui = { enable = false },
         callbacks = {
           enter_note = function()
             if vim.fn.has("wsl") == 1 then
