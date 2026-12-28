@@ -10,6 +10,8 @@ vim.api.nvim_create_autocmd("ColorScheme", { pattern = "gruber-darker", callback
 colors()
 
 return {
+  render_modes = true,
+  anti_conceal = { enabled = false },
   on = {
     attach = function(ctx)
       vim.keymap.set("n", "<leader>dm", "<cmd>RenderMarkdown buf_toggle<CR>", {
