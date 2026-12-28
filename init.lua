@@ -26,6 +26,7 @@ vim.g.maplocalleader = "\\"
 
 local obsidian_vault = "/mnt/c/Users/angel.iliev/Documents/Obsidian/Everything"
 local in_kitty = vim.env.KITTY_WINDOW_ID ~= nil
+local excalidraw = require("excalidraw")
 
 -- Setup lazy.nvim
 require("lazy").setup({
@@ -82,6 +83,9 @@ require("lazy").setup({
 			telescope.setup({
 				defaults = {
 					buffer_previewer_maker = function(path, buf, opts)
+						if excalidraw.is_drawing(path) then
+							return excalidraw.preview(path, buf)
+						end
 						if in_kitty and Snacks.image.supports_file(path) then
 							return Snacks.image.buf.attach(buf, { src = vim.fn.fnamemodify(path, ":p") })
 						end
@@ -182,6 +186,7 @@ require("lazy").setup({
         local obsidian = require("obsidian")
         obsidian.setup(opts)
         if vim.fn.has("wsl") == 1 then
+          excalidraw.setup(obsidian_vault)
           obsidian.register_command("paste_img", {
             nargs = "?",
             note_action = true,

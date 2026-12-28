@@ -26,20 +26,6 @@ return function()
   if not url then
     return require("obsidian.actions").smart_action()
   end
-  vim.schedule(function()
-    if vim.fn.executable("powershell.exe") ~= 1 then
-      return vim.notify("Cannot open web link: powershell.exe is missing from the WSL PATH", vim.log.levels.ERROR)
-    end
-    -- Pass the URL as data, not PowerShell code, so query strings stay intact.
-    vim.system({
-      "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-      "[Console]::InputEncoding = [Text.Encoding]::UTF8; Start-Process -ErrorAction Stop -FilePath ([Console]::In.ReadToEnd())",
-    }, { stdin = url, text = true }, vim.schedule_wrap(function(result)
-      if result.code ~= 0 then
-        local reason = vim.trim(result.stderr):match("[^\r\n]+")
-        vim.notify("Cannot open web link: " .. (reason or "PowerShell exit " .. result.code), vim.log.levels.ERROR)
-      end
-    end))
-  end)
+  vim.schedule(function() require("wsl_open_uri")(url) end)
   return ""
 end
