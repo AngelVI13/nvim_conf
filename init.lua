@@ -172,6 +172,17 @@ require("lazy").setup({
       },
     },
     {
+      "numEricL/table.vim",
+      opts = {
+        disable_mappings = true,
+        options = { multiline = false, auto_split_cell = false },
+      },
+      config = function(_, opts)
+        require("table_vim").setup(opts)
+        require("markdown_tables")
+      end,
+    },
+    {
       "MeanderingProgrammer/render-markdown.nvim",
       ft = "markdown",
       dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.icons" },

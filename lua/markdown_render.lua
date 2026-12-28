@@ -12,7 +12,7 @@ colors()
 return {
   on = {
     attach = function(ctx)
-      vim.keymap.set("n", "<leader>dt", "<cmd>RenderMarkdown buf_toggle<CR>", {
+      vim.keymap.set("n", "<leader>dm", "<cmd>RenderMarkdown buf_toggle<CR>", {
         buffer = ctx.buf, desc = "Toggle Markdown rendering",
       })
     end,
