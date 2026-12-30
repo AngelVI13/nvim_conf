@@ -105,16 +105,9 @@ require("lazy").setup({
 	-- HyKiwi: tracked phrases (local plugin)
 	{ dir = "~/src/hykiwi.nvim", opts = {} },
 	{ 'neovim/nvim-lspconfig' },
-	{ 'hrsh7th/nvim-cmp',
-		-- lazy = true,
-		dependencies = {
-			"hrsh7th/cmp-nvim-lsp",
-			"hrsh7th/cmp-buffer",
-			'hrsh7th/cmp-path',
-			'L3MON4D3/LuaSnip',
-            'saadparwaiz1/cmp_luasnip',
-		},
-	},
+	-- Completion engine, configured further below (search for "blink.cmp").
+	-- version = '1.*' downloads the prebuilt Rust fuzzy matcher.
+	{ 'saghen/blink.cmp', version = '1.*' },
 	{ "nvim-telescope/telescope.nvim" },
 	{ 'joerdav/templ.vim', lazy = true },
 	{
@@ -247,94 +240,58 @@ vim.opt.background = "dark"
 -- vim.cmd("colorscheme gruber")
 
 -- LSP
--- Set up nvim-cmp.
-local cmp = require'cmp'
-local compare = cmp.config.compare
+-- Completion: blink.cmp (https://cmp.saghen.dev).
 
 -- Auto-import completions (e.g. ty's "String (import narwhals)") carry the import
--- statement as additionalTextEdits. cmp's exact-match boost would otherwise rank them
--- above e.g. a local "StringValue" while typing "String". Names that are already in
--- scope and start with the typed text (case-insensitive) are ranked first; everything
--- else falls back to cmp's normal ranking.
-local function in_scope_prefix(entry)
-    local edits = entry.completion_item.additionalTextEdits
+-- statement as additionalTextEdits. An auto-import whose name exactly matches the typed
+-- text could otherwise outrank e.g. a local "StringValue" while typing "String".
+-- Names that are already in scope and start with the typed text (case-insensitive) are
+-- ranked first; everything else falls back to blink's normal ranking.
+local function in_scope_prefix(item)
+    local edits = item.additionalTextEdits
     if edits ~= nil and #edits > 0 then
         return false
     end
     local col = vim.api.nvim_win_get_cursor(0)[2]
-    local typed = vim.api.nvim_get_current_line():sub(entry.offset, col):lower()
-    return entry:get_filter_text():lower():sub(1, #typed) == typed
+    local typed = vim.api.nvim_get_current_line():sub(1, col):match('[%w_]*$'):lower()
+    return (item.filterText or item.label):lower():sub(1, #typed) == typed
 end
 
-local function prefer_in_scope(entry1, entry2)
-    local first1, first2 = in_scope_prefix(entry1), in_scope_prefix(entry2)
+local function prefer_in_scope(item1, item2)
+    local first1, first2 = in_scope_prefix(item1), in_scope_prefix(item2)
     if first1 ~= first2 then
         return first1
     end
 end
 
-cmp.setup({
-    snippet = {
-        expand = function(args)
-            require('luasnip').lsp_expand(args.body) -- For `luasnip` users.
-            -- require('snippy').expand_snippet(args.body) -- For `snippy` users.
-            -- vim.fn["UltiSnips#Anon"](args.body) -- For `ultisnips` users.
-        end,
+require('blink.cmp').setup({
+    keymap = {
+        -- <C-space> show / toggle docs, <C-n>/<C-p> or <Up>/<Down> select, <C-y> accept,
+        -- <C-e> hide, <C-b>/<C-f> scroll docs, <Tab>/<S-Tab> jump between snippet fields.
+        preset = 'default',
+        -- Accept the selected (or first) item, like nvim-cmp's confirm({ select = true }).
+        ['<CR>'] = { 'select_and_accept', 'fallback' },
+        -- Keep <C-k> for vim.lsp.buf.signature_help (mapped in on_attach).
+        ['<C-k>'] = false,
     },
-    window = {
-        completion = cmp.config.window.bordered({
-            border = "rounded",
-            winhighlight = "Normal:Pmenu,FloatBorder:Normal,CursorLine:PmenuSel,Search:None",
-        }),
-        documentation = cmp.config.window.bordered({
-            border = "rounded",
-            winhighlight = "Normal:NormalFloat,FloatBorder:Normal,CursorLine:Visual,Search:None",
-        }),
-    },
-    mapping = cmp.mapping.preset.insert({
-        ['<C-b>'] = cmp.mapping.scroll_docs(-4),
-        ['<C-f>'] = cmp.mapping.scroll_docs(4),
-        ['<C-Space>'] = cmp.mapping.complete(),
-        ['<C-e>'] = cmp.mapping.abort(),
-        ['<CR>'] = cmp.mapping.confirm({ select = true }), -- Accept currently selected item. Set `select` to `false` to only confirm explicitly selected items.
-    }),
-    sorting = {
-        -- nvim-cmp's default comparators, with prefer_in_scope inserted before `exact`.
-        comparators = {
-            compare.offset,
-            prefer_in_scope,
-            compare.exact,
-            compare.score,
-            compare.recently_used,
-            compare.locality,
-            compare.kind,
-            compare.sort_text,
-            compare.length,
-            compare.order,
+    completion = {
+        menu = { border = 'rounded' },
+        documentation = {
+            auto_show = true,
+            auto_show_delay_ms = 200,
+            window = { border = 'rounded' },
         },
     },
-    sources = cmp.config.sources({
-        { name = 'nvim_lsp' },
-        { name = 'luasnip' }, -- For luasnip users.
-        -- { name = 'ultisnips' }, -- For ultisnips users.
-        -- { name = 'snippy' }, -- For snippy users.
-    }, {
-        { name = 'buffer' },
-    })
-})
-
--- Set configuration for specific filetype.
-cmp.setup.filetype('gitcommit', {
-    sources = cmp.config.sources({
-        { name = 'cmp_git' }, -- You can specify the `cmp_git` source if you were installed it.
-    }, {
-        { name = 'buffer' },
-    })
+    -- Show function signatures automatically while typing arguments.
+    signature = { enabled = true, window = { border = 'rounded' } },
+    fuzzy = {
+        sorts = { prefer_in_scope, 'score', 'sort_text' },
+    },
 })
 
 
 -- Set up lspconfig.
-local capabilities = require('cmp_nvim_lsp').default_capabilities()
+local capabilities = require('blink.cmp').get_lsp_capabilities()
 
 -- Mappings.
 -- See `:help vim.diagnostic.*` for documentation on any of the below functions
