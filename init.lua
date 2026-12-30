@@ -249,6 +249,29 @@ vim.opt.background = "dark"
 -- LSP
 -- Set up nvim-cmp.
 local cmp = require'cmp'
+local compare = cmp.config.compare
+
+-- Auto-import completions (e.g. ty's "String (import narwhals)") carry the import
+-- statement as additionalTextEdits. cmp's exact-match boost would otherwise rank them
+-- above e.g. a local "StringValue" while typing "String". Names that are already in
+-- scope and start with the typed text (case-insensitive) are ranked first; everything
+-- else falls back to cmp's normal ranking.
+local function in_scope_prefix(entry)
+    local edits = entry.completion_item.additionalTextEdits
+    if edits ~= nil and #edits > 0 then
+        return false
+    end
+    local col = vim.api.nvim_win_get_cursor(0)[2]
+    local typed = vim.api.nvim_get_current_line():sub(entry.offset, col):lower()
+    return entry:get_filter_text():lower():sub(1, #typed) == typed
+end
+
+local function prefer_in_scope(entry1, entry2)
+    local first1, first2 = in_scope_prefix(entry1), in_scope_prefix(entry2)
+    if first1 ~= first2 then
+        return first1
+    end
+end
 
 cmp.setup({
     snippet = {
@@ -275,6 +298,21 @@ cmp.setup({
         ['<C-e>'] = cmp.mapping.abort(),
         ['<CR>'] = cmp.mapping.confirm({ select = true }), -- Accept currently selected item. Set `select` to `false` to only confirm explicitly selected items.
     }),
+    sorting = {
+        -- nvim-cmp's default comparators, with prefer_in_scope inserted before `exact`.
+        comparators = {
+            compare.offset,
+            prefer_in_scope,
+            compare.exact,
+            compare.score,
+            compare.recently_used,
+            compare.locality,
+            compare.kind,
+            compare.sort_text,
+            compare.length,
+            compare.order,
+        },
+    },
     sources = cmp.config.sources({
         { name = 'nvim_lsp' },
         { name = 'luasnip' }, -- For luasnip users.
